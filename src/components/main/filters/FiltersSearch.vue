@@ -40,7 +40,7 @@ const resetFilter = () => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-call
     inputRef.value?.focus();
 };
-const onInput = useDebounceFn(() => store.filterWord = filterWord.value, 500);
+const onInput = useDebounceFn(() => store.filterWord = filterWord.value.trim(), 500);
 
 watch(
     () => store.filterWord,
