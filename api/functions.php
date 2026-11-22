@@ -24,27 +24,24 @@ function getCategories($items){
 }
 
 function getBearerToken() {
-    // INFO: Пытаемся получить через apache_request_headers
-    if (function_exists('apache_request_headers')) {
-        $headers = apache_request_headers();
-        if (isset($headers['Authorization'])) {
-            $authHeader = $headers['Authorization'];
-        }
-    } 
-    // INFO:Для FPM
-    elseif (isset($_SERVER['HTTP_AUTHORIZATION'])) {
-        $authHeader = $_SERVER['HTTP_AUTHORIZATION'];
-    }
-    // INFO: Последний шанс — getallheaders
-    else {
-        $headers = getallheaders() ?? [];
-        if (isset($headers['Authorization'])) {
-            $authHeader = $headers['Authorization'];
+    $authHeader = $_SERVER['HTTP_AUTHORIZATION']
+        ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION']
+        ?? '';
+
+    if ($authHeader === '') {
+        $headers = function_exists('getallheaders')
+            ? getallheaders()
+            : [];
+
+        foreach ($headers as $name => $value) {
+            if (strcasecmp($name, 'Authorization') === 0) {
+                $authHeader = $value;
+                break;
+            }
         }
     }
 
-    // INFO: Извлекаем токен
-    if (!empty($authHeader) && preg_match('/^Bearer\s+(.*)$/i', $authHeader, $matches)) {
+    if (preg_match('/^Bearer\s+(\S+)\s*$/i', trim($authHeader), $matches)) {
         return $matches[1];
     }
 
