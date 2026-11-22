@@ -1,6 +1,6 @@
 {
     "name": "access-board",
-    "version": "0.2.5",
+    "version": "0.2.6",
     "type": "module",
     "description": "Turmag's reusable access-board",
     "author": "Pavel Vinogradov",
