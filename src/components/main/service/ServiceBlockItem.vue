@@ -1,9 +1,9 @@
 <template>
     <div :class="$style.row">
-        <UiText tag="div">
+        <UiText tag="div" :class="$style.name">
             <ServiceText :text="name" />
         </UiText>
-        <UiText tag="div">
+        <UiText tag="div" :class="$style.value" :data-value="value">
             <ServiceText :text="value" :href="isLink ? value : undefined" />
         </UiText>
         <button
@@ -35,17 +35,33 @@ defineProps<IProps>();
 <style lang="scss" module>
     .row {
         display: grid;
-        grid-template-columns: 120px minmax(0, 1fr) 40px;
+        grid-template-columns: 128px minmax(0, max-content) 40px;
         align-items: center;
-        gap: 8px;
 
         @container (width < 380px) {
-            grid-template-columns: minmax(0, 1fr) 40px;
-            row-gap: 4px;
+            grid-template-columns: minmax(0, max-content) 40px 1fr;
 
-            .copy {
-                grid-area: 1 / 2 / 3 / 3;
+            .name {
+                grid-column: 1 / -1;
             }
+        }
+    }
+
+    .name {
+        margin-right: 8px;
+    }
+
+    .value {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+
+        // Keep the original width available when a shortened value can expand again.
+        &::before {
+            content: attr(data-value);
+            visibility: hidden;
+            overflow: hidden;
+            height: 0;
+            white-space: nowrap;
         }
     }
 
