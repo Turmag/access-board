@@ -1,6 +1,6 @@
 {
     "name": "access-board",
-    "version": "0.2.8",
+    "version": "0.2.9",
     "type": "module",
     "description": "Turmag's reusable access-board",
     "author": "Pavel Vinogradov",
@@ -35,7 +35,8 @@
         "deploy": "npm run build:site && node node-files/deploy.js",
         "deploy:check": "npm run build:site && node node-files/deploy.js --dry-run",
         "bd": "npm run deploy",
-        "release": "npm version patch --no-git-tag-version && npm run build && npm run dapi && npm publish --registry=https://registry.npmjs.org/"
+        "release:check": "node node-files/prepareRelease.js --dry-run",
+        "release": "node node-files/prepareRelease.js && npm run build && npm run dapi && npm publish --registry=https://registry.npmjs.org/"
     },
     "dependencies": {
         "@kyvg/vue3-notification": "^2.9.1",
