@@ -1,6 +1,20 @@
 <template>
     <div ref="container" :class="$style.container">
-        <UiTooltipWrapper v-if="visible !== text" action="mouseenter focusin">
+        <UiTooltipWrapper
+            v-if="visible !== text"
+            action="manual"
+            :model-value="isOpen"
+            interactive
+            :duration="[150, 100]"
+            @pointerdown="isTouch = $event.pointerType === 'touch'"
+            @pointerenter="onPointerEnter"
+            @pointerleave="onPointerLeave"
+            @click="onTap"
+            @click-outside="isOpen = false"
+            @focusin="onFocus"
+            @focusout="onBlur"
+            @keydown.esc="isOpen = false"
+        >
             <template #trigger>
                 <a
                     v-if="href"
@@ -37,23 +51,62 @@
 import { shortenMiddle } from './shortenMiddle';
 import { useElementSize } from '@vueuse/core';
 import { UiTooltipContent, UiTooltipWrapper } from 'turmag-vue-components';
-import { computed, useTemplateRef } from 'vue';
+import {
+    computed,
+    ref,
+    useTemplateRef,
+    watch,
+} from 'vue';
 
 const props = defineProps<{ href?: string; text: string }>();
 const container = useTemplateRef<HTMLDivElement>('container');
 const { width } = useElementSize(container);
+const isOpen = ref(false);
+const isTouch = ref(false);
+
+function onPointerEnter(event: PointerEvent) {
+    if (event.pointerType === 'mouse') isOpen.value = true;
+}
+
+function onPointerLeave(event: PointerEvent) {
+    if (event.pointerType === 'mouse') isOpen.value = false;
+}
+
+function onFocus(event: FocusEvent) {
+    if (event.target instanceof HTMLElement && event.target.matches(':focus-visible')) {
+        isTouch.value = false;
+        isOpen.value = true;
+    }
+}
+
+function onBlur() {
+    if (!isTouch.value) isOpen.value = false;
+}
+
+function onTap(event: MouseEvent) {
+    if (!isTouch.value || !event.detail) return;
+    // Let a second tap follow the link after the full address has been shown.
+    if (!isOpen.value) event.preventDefault();
+    isOpen.value = !isOpen.value;
+}
+
 const visible = computed(() => {
     const element = container.value;
     if (!element || !width.value) return props.text;
     const style = getComputedStyle(element);
     return shortenMiddle(props.text, width.value, `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`);
 });
+
+watch([() => props.text, () => visible.value === props.text], () => {
+    isOpen.value = false;
+});
 </script>
 
 <style lang="scss" module>
     .container {
-        overflow: hidden;
+        overflow-x: clip;
         white-space: nowrap;
+        line-height: 1.4;
     }
 
     .tooltip {

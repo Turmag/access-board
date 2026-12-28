@@ -1,6 +1,6 @@
 <template>
     <div :class="$style.category">
-        <UiText tag="div">
+        <UiText tag="div" line="lh140">
             Категория
         </UiText>
         <UiText tag="div" weight="fw600">
