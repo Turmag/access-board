@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 
 const apiOnly = process.argv.includes('--api');
 const dryRun = process.argv.includes('--dry-run');
-const host = 'turmag@141.8.192.217';
+const host = 'turmag@141.8.192.231';
 const target = 'domains/focusinfo.ru/public_html/access-board';
 
 const files = [

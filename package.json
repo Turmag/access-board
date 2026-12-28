@@ -29,7 +29,7 @@
         "preview": "vite preview",
         "generate-icons-idx": "node .\\node-files\\generateIconsIndex.js",
         "generate-components-idx": "node .\\/node-files\\/generateComponentsIndex.js",
-        "df": "scp -r files/* turmag@141.8.192.217:./domains/focusinfo.ru/public_html/access-board/files",
+        "df": "scp -r files/* turmag@141.8.192.231:./domains/focusinfo.ru/public_html/access-board/files",
         "build:site": "vite build --mode site",
         "dapi": "node node-files/deploy.js --api",
         "deploy": "npm run build:site && node node-files/deploy.js",
