@@ -1,48 +1,25 @@
 <template>
-    <UiFlex align-items="center" gap="g8">
-        <UiTooltipWrapper :disabled="name === nameSmall">
-            <template #trigger>
-                <UiText :class="$style.name">
-                    {{ nameSmall }}
-                </UiText>
-            </template>
-
-            <UiTooltipContent>{{ name }}</UiTooltipContent>
-        </UiTooltipWrapper>
-        <UiTooltipWrapper :disabled="value === valueSmall">
-            <template #trigger>
-                <UiText>
-                    <a v-if="isLink" :href="value" target="_blank">
-                        {{ valueSmall }}
-                    </a>
-                    <template v-else>
-                        {{ valueSmall }}
-                    </template>
-                </UiText>
-            </template>
-
-            <UiTooltipContent>{{ value }}</UiTooltipContent>
-        </UiTooltipWrapper>
-        <UiFlex
-            justify-content="center"
-            align-items="center"
-            radius="r8"
+    <div :class="$style.row">
+        <UiText tag="div">
+            <ServiceText :text="name" />
+        </UiText>
+        <UiText tag="div">
+            <ServiceText :text="value" :href="isLink ? value : undefined" />
+        </UiText>
+        <button
+            type="button"
+            :aria-label="`Скопировать ${name}`"
             :class="$style.copy"
             @click="copy(value)"
         >
             <SvgIcon width="24" height="24" icon-name="copy" />
-        </UiFlex>
-    </UiFlex>
+        </button>
+    </div>
 </template>
 
 <script setup lang="ts">
-import {
-    UiFlex,
-    UiText,
-    UiTooltipContent,
-    UiTooltipWrapper,
-} from 'turmag-vue-components';
-import { computed } from 'vue';
+import { UiText } from 'turmag-vue-components';
+import ServiceText from './ServiceText.vue';
 import { SvgIcon } from '@/components/kit';
 import { copy } from '@shared/helpers';
 
@@ -52,33 +29,35 @@ interface IProps {
     value: string;
 }
 
-const props = defineProps<IProps>();
-
-const nameSmall = computed(() => {
-    let value = props.name;
-    if (value.length > 15) {
-        value = `${value.slice(0, 4)}...${value.slice(value.length - 5, value.length)}`;
-    }
-    return value;
-});
-
-const valueSmall = computed(() => {
-    let value = props.value;
-    if (value.length > 30) {
-        value = `${value.slice(0, 16)}...${value.slice(value.length - 10, value.length)}`;
-    }
-    return value;
-});
+defineProps<IProps>();
 </script>
 
 <style lang="scss" module>
-    .name {
-        min-width: 120px;
+    .row {
+        display: grid;
+        grid-template-columns: 120px minmax(0, 1fr) 40px;
+        align-items: center;
+        gap: 8px;
+
+        @container (width < 380px) {
+            grid-template-columns: minmax(0, 1fr) 40px;
+            row-gap: 4px;
+
+            .copy {
+                grid-area: 1 / 2 / 3 / 3;
+            }
+        }
     }
 
     .copy {
+        display: grid;
+        place-items: center;
         width: 40px;
         height: 40px;
+        padding: 0;
+        border-radius: 8px;
+        border: 0;
+        background: transparent;
         color: var(--color-text-default);
         cursor: pointer;
         user-select: none;

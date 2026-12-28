@@ -83,13 +83,13 @@ const authorizeLocal = async () => {
 
     .inputBox {
         position: relative;
-        width: 300px;
+        width: min(300px, 100%);
         border-radius: 8px;
         background: var(--background-color-default);
     }
 
     .input {
-        width: 250px;
+        width: calc(100% - 44px);
         height: 40px;
         border-radius: 8px 0 0 8px;
         border: 1px solid var(--background-color-default);

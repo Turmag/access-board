@@ -1,29 +1,18 @@
 <?php
 class CommonController {
     public static function getServices(): void {
-        $token = checkBearerToken();
-        if (!$token) return;
+        checkBearerToken();
 
-        $itemsFile = '../files/services.json';
-        try {
-            $handle = fopen($itemsFile, "r");
-            $services = json_decode(fread($handle, filesize($itemsFile)));
-            fclose($handle);
-            if(gettype($services) != 'array'){
-                throw new Exception;
-            }
-            $categories = getCategories($services);
-        }
-        catch(Exception $e){
+        $file = __DIR__ . '/../../files/services.json';
+        $json = is_file($file) && is_readable($file) ? file_get_contents($file) : false;
+        $services = $json === false ? [] : json_decode($json);
+        if (!is_array($services)) {
             $services = [];
-            $categories = [];
         }
 
-        $list = [
+        echo json_encode([
             'services' => $services,
-            'categories' => $categories,
-        ];
-
-        echo json_encode($list);
+            'categories' => getCategories($services),
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 }

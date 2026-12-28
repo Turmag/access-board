@@ -46,10 +46,19 @@ const exit = () => authStore.logout();
 
 <style lang="scss" module>
     .header {
+        flex-wrap: wrap;
         max-width: 100%;
-        height: 120px;
+        min-height: 120px;
         border-bottom: 1px solid;
         box-shadow: 0 5px 8px 0 rgb(34 60 80 / 20%);
+
+        @media (width <= 560px) {
+            .text {
+                flex-basis: 100%;
+                font-size: 24px;
+                line-height: 1.2;
+            }
+        }
     }
 
     .text {

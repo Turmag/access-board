@@ -37,7 +37,7 @@ pnpm add access-board
 import 'access-board/style.css';
 import { app } from 'access-board';
 
-app.provide('path', import.meta.env.MODE === 'development' ? '' : import.meta.env.BASE_URL);
+app.provide('path', import.meta.env.BASE_URL.replace(/\/$/, ''));
 app.provide('darkModeName', 'isDarkModeTest');
 app.provide('savedDarkModeName', 'isSavedDarkModeTest');
 app.mount('#app');
@@ -61,6 +61,17 @@ yarn add typescript --dev
 ``` 
 pnpm add typescript --save-dev
 ```
+
+# Деплой
+
+Для первой установки нужны Node.js, npm, tar и SSH. Если отсутствует `api/vendor/firebase/php-jwt/src`, выполните `composer install --working-dir=api --no-dev`. На сервере нужны PHP, tar и Apache с mod_rewrite. SSH-адрес и каталог заданы в `node-files/deploy.js`, путь сайта `/access-board/` задан в `vite.config.ts`.
+
+- `npm run deploy:check` собирает сайт и показывает содержимое архива без отправки.
+- `npm run deploy` собирает сайт в `dist-site/` и загружает его вместе с API за одно SSH-подключение. Короткая команда — `npm run bd`.
+- `npm run dapi` загружает только PHP, зависимости и `.htaccess`. Для проверки используйте `npm run dapi -- --dry-run`.
+- `yarn release` или `npm run release` автоматически повышает патч-версию в `package.json` (например, `0.2.6` → `0.2.7`), собирает Vue-библиотеку в `dist/`, загружает API и публикует пакет в npm. Заранее войдите в npm. Команда не создаёт коммитов и тегов Git. При ошибке следующие шаги не выполняются, но версия остаётся повышенной. Если публикация в npm не удалась после загрузки API, повторите `npm publish`, чтобы сохранить ту же версию.
+
+Команды обновляют файлы на месте. Они не удаляют старые ресурсы и не загружают `files/services.json`. Для первой установки подготовьте этот файл отдельно и закройте прямой HTTP-доступ к нему. Деплой перезаписывает `api/functions.php`. Для реальных данных задайте в окружении PHP `ACCESS_BOARD_JWT_SECRET`, `ACCESS_BOARD_REFRESH_SECRET` и `ACCESS_BOARD_PASSWORD_MD5` (MD5 пароля в текущем формате приложения). Без них остаются демонстрационные значения.
 
 # Тестирование
 Вы можете скопировать этот репозиторий. Здесь уже настроено. Как протестировать:

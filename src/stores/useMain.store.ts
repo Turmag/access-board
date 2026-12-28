@@ -1,13 +1,16 @@
 import { notify } from '@kyvg/vue3-notification';
 import { defineStore } from 'pinia';
-import { inject, ref } from 'vue';
+import {
+    inject,
+    ref,
+    shallowRef,
+} from 'vue';
 import type { IService } from '@/shared/types';
-import type { AxiosError } from 'axios';
 import Api from '@shared/api/CommonApi';
 
 export const useMainStore = defineStore('main', () => {
     const filterWord = ref('');
-    const services = ref<IService[]>([]);
+    const services = shallowRef<IService[]>([]);
     const categories = ref<string[]>([]);
     const selectedCategory = ref('');
     const isLoadedPage = ref(false);
@@ -30,12 +33,11 @@ export const useMainStore = defineStore('main', () => {
 
     const getServices = async () => {
         try {
-            const { data: { services: servicesResponse, categories: categoriesResponse } } = await Api.getServices(path.value);
+            const { services: servicesResponse, categories: categoriesResponse } = await Api.getServices(path.value);
             services.value = servicesResponse;
             categories.value = categoriesResponse;
         } catch (error) {
-            // @ts-expect-error title
-            const errorMessage = (error as AxiosError).response?.data?.title as string;
+            const errorMessage = error instanceof Error ? error.message : String(error);
             console.error('error', errorMessage);
             notify({
                 title: 'Получение данных',

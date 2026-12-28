@@ -1,9 +1,10 @@
-import { useAxiosInstance } from '@shared/composables/useAxiosInstance';
+import { request } from './request';
+import { useAuth } from '@shared/composables/useAuth';
 import type { IServiceResponse } from '@shared/types';
 
 export default {
-    getServices: async (path: string) => {
-        const axiosInstance = await useAxiosInstance();
-        return await axiosInstance.value.get<IServiceResponse>(`${path}/api/getServices`);
+    getServices: (path: string) => {
+        const { accessToken } = useAuth();
+        return request<IServiceResponse>(`${path}/api/getServices`, { headers: { Authorization: `Bearer ${accessToken.value}` } });
     },
 };

@@ -11,6 +11,7 @@
         <script type="module">
             import { app } from '/src/main.ts';
 
+            app.provide('path', import.meta.env.BASE_URL.replace(/\/$/, ''));
             app.mount('#app');
           </script>
     </body>

@@ -4,10 +4,15 @@ require_once 'Router.php';
 require_once 'controllers/AuthController.php';
 require_once 'controllers/CommonController.php';
 
-$postParams = json_decode(file_get_contents("php://input"), true);
-$params = array_merge(empty($_POST) ? [] : $_POST, empty($postParams) ? [] : $postParams, $_GET);
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
 
-unset($params['route']);
+$params = [];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $body = json_decode(file_get_contents('php://input'), true);
+    $params = array_merge($_POST, is_array($body) ? $body : [], $_GET);
+    unset($params['route']);
+}
 
 $router = new Router();
 

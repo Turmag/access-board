@@ -1,5 +1,5 @@
 <template>
-    <UiFlex align-items="center" gap="g16">
+    <UiFlex align-items="center" gap="g16" :class="$style.wrapper">
         <input
             ref="inputRef"
             v-model="filterWord"
@@ -36,6 +36,7 @@ const filterWord = ref('');
 
 const inputRef = useTemplateRef('inputRef');
 const resetFilter = () => {
+    filterWord.value = '';
     store.filterWord = '';
     // eslint-disable-next-line @typescript-eslint/no-unsafe-call
     inputRef.value?.focus();
@@ -49,8 +50,14 @@ watch(
 </script>
 
 <style lang="scss" module>
+    .wrapper {
+        width: min(100%, 416px);
+        min-width: 0;
+    }
+
     .filter {
-        width: 380px;
+        flex: 1;
+        min-width: 0;
         height: 40px;
         padding: 8px;
         border-radius: 4px;

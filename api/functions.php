@@ -1,26 +1,25 @@
 <?php
 require __DIR__ . '/JwtAuth.php';
 
-session_start();
-
 $tokensConfig = [
-    'jwt_secret' => 'my-awesome-secret-key-for-access-board-project',
-    'jwt_refresh_secret' => 'my-awesome-secret-key-for-access-board-project-for-refresh',
+    'jwt_secret' => getenv('ACCESS_BOARD_JWT_SECRET') ?: 'my-awesome-secret-key-for-access-board-project',
+    'jwt_refresh_secret' => getenv('ACCESS_BOARD_REFRESH_SECRET') ?: 'my-awesome-secret-key-for-access-board-project-for-refresh',
     'access_token_ttl' => 3600,
     'refresh_token_ttl' => 1209600,
 ];
 
-$savedPassword = '098f6bcd4621d373cade4e832627b4f6';
+$savedPassword = getenv('ACCESS_BOARD_PASSWORD_MD5') ?: '098f6bcd4621d373cade4e832627b4f6';
 
-function getCategories($items){
-	$categories = [];
-	foreach ($items as $item) {
-		if(!in_array($item->category, $categories)){
-			$categories[] = $item->category;
-		}
-	}
+function getCategories(array $items): array {
+    $categories = [];
+    foreach ($items as $item) {
+        $category = $item->category ?? null;
+        if (is_string($category) && $category !== '') {
+            $categories[$category] = $category;
+        }
+    }
 
-	return $categories;
+    return array_values($categories);
 }
 
 function getBearerToken() {

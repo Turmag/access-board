@@ -24,7 +24,6 @@
 
 body {
     display: flex;
-    min-width: 500px;
     min-height: 100vh;
     margin: 0;
     background-color: var(--background-color-default);
@@ -56,6 +55,7 @@ body {
 
 #app {
     width: 100%;
+    min-width: 0;
 }
 
 img {

@@ -43,12 +43,14 @@ const resetFilter = () => store.selectedCategory = '';
 
 <style lang="scss" module>
     .wrapper {
-        width: 420px;
+        width: min(100%, 416px);
+        min-width: 0;
     }
 
     .select {
-        min-width: 380px;
-        max-width: 380px;
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
     }
 
     .cancel {
@@ -82,6 +84,7 @@ const resetFilter = () => store.selectedCategory = '';
 
     .multiselect__option {
         text-transform: capitalize;
+        white-space: normal;
     }
 
     .multiselect__option:not(.multiselect__option--selected, .multiselect__option--highlight) {

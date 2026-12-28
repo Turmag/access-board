@@ -5,7 +5,6 @@ import { ref } from 'vue';
 import { useAuth } from '@shared/composables/useAuth';
 import { useMainStore } from '@/stores/useMain.store';
 import type { IDecodedToken } from '@shared/types';
-import type { AxiosError } from 'axios';
 import Api from '@shared/api/AuthApi';
 
 export const useAuthStore = defineStore('auth', () => {
@@ -28,8 +27,7 @@ export const useAuthStore = defineStore('auth', () => {
                 isAuthorized.value = true;
             }
         } catch (error) {
-            // @ts-expect-error title
-            const errorMessage = (error as AxiosError).response?.data?.title as string;
+            const errorMessage = error instanceof Error ? error.message : String(error);
             console.error(errorMessage, error);
             notify({
                 text: errorMessage,
@@ -44,7 +42,7 @@ export const useAuthStore = defineStore('auth', () => {
         const { accessToken, refreshToken } = useAuth();
 
         try {
-            const { data } = await Api.getAccessTokenByRefreshToken(mainStore.path, refreshToken.value);
+            const data = await Api.getAccessTokenByRefreshToken(mainStore.path, refreshToken.value);
             accessToken.value = data.access_token;
             refreshToken.value = data.refresh_token;
             await checkAccessToken(isForceGet);
@@ -65,13 +63,12 @@ export const useAuthStore = defineStore('auth', () => {
         let type = 'success';
 
         try {
-            const { data } = await Api.authorize(mainStore.path, password);
+            const data = await Api.authorize(mainStore.path, password);
             accessToken.value = data.access_token;
             refreshToken.value = data.refresh_token;
             isAuthorized.value = true;
         } catch (error) {
-            // @ts-expect-error title
-            const errorMessage = (error as AxiosError).response?.data?.title as string;
+            const errorMessage = error instanceof Error ? error.message : String(error);
             console.error('error', errorMessage);
             text = errorMessage;
             type = 'error';

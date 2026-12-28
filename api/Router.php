@@ -19,7 +19,7 @@ class Router {
         
         // INFO: Обработка 404
         http_response_code(404);
-        echo "404 Нет такого запроса";
+        echo json_encode(['title' => 'Нет такого запроса'], JSON_UNESCAPED_UNICODE);
     }
 
     private function match(string $routePath, string $requestUri): bool {

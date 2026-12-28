@@ -27,5 +27,6 @@ export const useScrollPosition = () => {
                 }
             }
         },
+        { flush: 'post' },
     );
 };
