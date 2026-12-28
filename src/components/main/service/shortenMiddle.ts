@@ -7,7 +7,6 @@ export function shortenMiddle(text: string, width: number, font: string): string
     context ??= document.createElement('canvas').getContext('2d');
     if (!context) return text;
     context.font = font;
-    if (context.measureText(text).width <= width) return text;
 
     const letters = segmenter ? Array.from(segmenter.segment(text), part => part.segment) : [...text];
     const shorten = (count: number) => `${letters.slice(0, Math.ceil(count / 2)).join('')

@@ -1,5 +1,11 @@
 <template>
     <div ref="container" :class="$style.container">
+        <span
+            ref="measure"
+            :class="$style.measure"
+            :data-text="text"
+            aria-hidden="true"
+        />
         <UiTooltipWrapper
             v-if="visible !== text"
             action="manual"
@@ -60,7 +66,9 @@ import {
 
 const props = defineProps<{ href?: string; text: string }>();
 const container = useTemplateRef<HTMLDivElement>('container');
+const measure = useTemplateRef<HTMLSpanElement>('measure');
 const { width } = useElementSize(container);
+const { width: fullWidth } = useElementSize(measure);
 const isOpen = ref(false);
 const isTouch = ref(false);
 
@@ -92,7 +100,8 @@ function onTap(event: MouseEvent) {
 
 const visible = computed(() => {
     const element = container.value;
-    if (!element || !width.value) return props.text;
+    // Compare layout widths at the same zoom level before measuring shortened variants.
+    if (!element || !width.value || fullWidth.value <= width.value) return props.text;
     const style = getComputedStyle(element);
     return shortenMiddle(props.text, width.value, `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`);
 });
@@ -107,6 +116,17 @@ watch([() => props.text, () => visible.value === props.text], () => {
         overflow-x: clip;
         white-space: nowrap;
         line-height: 1.4;
+    }
+
+    .measure {
+        visibility: hidden;
+        display: block;
+        width: max-content;
+        height: 0;
+
+        &::before {
+            content: attr(data-text);
+        }
     }
 
     .tooltip {

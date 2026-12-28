@@ -3,7 +3,7 @@
         <UiText tag="div" :class="$style.name">
             <ServiceText :text="name" />
         </UiText>
-        <UiText tag="div" :class="$style.value" :data-value="value">
+        <UiText tag="div">
             <ServiceText :text="value" :href="isLink ? value : undefined" />
         </UiText>
         <button
@@ -49,20 +49,6 @@ defineProps<IProps>();
 
     .name {
         margin-right: 8px;
-    }
-
-    .value {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-
-        // Keep the original width available when a shortened value can expand again.
-        &::before {
-            content: attr(data-value);
-            visibility: hidden;
-            overflow: hidden;
-            height: 0;
-            white-space: nowrap;
-        }
     }
 
     .copy {
